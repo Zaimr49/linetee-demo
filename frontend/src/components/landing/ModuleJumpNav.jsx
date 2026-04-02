@@ -1,7 +1,24 @@
+import { useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 import { MODULE_JUMP_LINKS } from "../../data/moduleJumpLinks.js";
 import { scrollToAnchor } from "../../utils/scrollToAnchor.js";
 
+const STICKY_EASE = [0.22, 1, 0.36, 1];
+
 export function ModuleJumpNav({ pinned, navHeight, activeId, navMeasureRef, anchorScrollOffset }) {
+  const reduceMotion = useReducedMotion();
+  const prevPinned = useRef(pinned);
+  /** After first pin, inline bar can ease back in when unpinning (avoids animating on first paint). */
+  const [unpinnedMotion, setUnpinnedMotion] = useState(false);
+
+  useEffect(() => {
+    const wasPinned = prevPinned.current;
+    prevPinned.current = pinned;
+    if (!pinned || wasPinned) return;
+    const id = requestAnimationFrame(() => setUnpinnedMotion(true));
+    return () => cancelAnimationFrame(id);
+  }, [pinned]);
+
   const offset = anchorScrollOffset ?? (pinned ? navHeight + 12 : 112);
 
   const linksRow = (
@@ -35,23 +52,45 @@ export function ModuleJumpNav({ pinned, navHeight, activeId, navMeasureRef, anch
     </div>
   );
 
+  const stickyTransition = reduceMotion
+    ? { duration: 0 }
+    : { duration: 0.38, ease: STICKY_EASE };
+
   if (pinned) {
     return (
       <>
         <div style={{ height: navHeight }} aria-hidden="true" className="w-full shrink-0" />
-        <div
+        <motion.div
           className="fixed left-0 right-0 top-0 z-50 border-b border-black/[0.06] bg-white/95 shadow-sm backdrop-blur-md"
           style={{ paddingTop: "env(safe-area-inset-top)" }}
+          initial={reduceMotion ? false : { opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={stickyTransition}
         >
           <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10">{inner}</div>
-        </div>
+        </motion.div>
       </>
     );
   }
 
+  const inlineShell = (
+    <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10">{inner}</div>
+  );
+
+  if (!unpinnedMotion) {
+    return (
+      <div className="w-full border-b border-black/[0.06] bg-white/90 backdrop-blur-sm">{inlineShell}</div>
+    );
+  }
+
   return (
-    <div className="w-full border-b border-black/[0.06] bg-white/90 backdrop-blur-sm">
-      <div className="mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-10">{inner}</div>
-    </div>
+    <motion.div
+      className="w-full border-b border-black/[0.06] bg-white/90 backdrop-blur-sm"
+      initial={reduceMotion ? false : { opacity: 0.9, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={reduceMotion ? { duration: 0 } : { duration: 0.28, ease: STICKY_EASE }}
+    >
+      {inlineShell}
+    </motion.div>
   );
 }

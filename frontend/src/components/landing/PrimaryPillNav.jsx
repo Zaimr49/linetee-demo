@@ -26,7 +26,7 @@ export function PrimaryPillNav({ visible, onUnderDevelopment }) {
               opacity: visible ? 1 : 0,
             }
       }
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
       style={{ pointerEvents: visible ? "auto" : "none" }}
       aria-hidden={!visible}
     >
@@ -36,7 +36,7 @@ export function PrimaryPillNav({ visible, onUnderDevelopment }) {
         so invisible "Resources" (#site-footer) was stealing taps meant for Spraying / Labels.
       */}
       <div
-        className={`relative flex w-full max-w-6xl items-center justify-between gap-3 rounded-3xl border border-white/10 bg-gradient-to-br from-[#141416] via-[#1f1f24] to-[#141416] px-4 py-2.5 pl-5 shadow-[0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.06)] ring-2 ring-brand-accent/55 sm:px-6 sm:py-3 sm:pl-6 ${
+        className={`relative flex w-full max-w-6xl items-center justify-between gap-3 rounded-3xl border border-white/[0.08] bg-gradient-to-br from-[#141416] via-[#1f1f24] to-[#141416] px-4 py-2.5 pl-5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-brand-accent)_22%,transparent),0_0_28px_color-mix(in_srgb,var(--color-brand-accent)_26%,transparent),0_0_52px_-10px_color-mix(in_srgb,var(--color-brand-accent)_14%,transparent),0_12px_40px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] sm:px-6 sm:py-3 sm:pl-6 ${
           visible ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
