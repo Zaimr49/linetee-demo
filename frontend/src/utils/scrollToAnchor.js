@@ -1,3 +1,11 @@
+/** Fired after in-page navigation so module nav can sync before IntersectionObserver catches up. */
+export const ACTIVE_SECTION_EVENT = "linetee:active-section";
+
+export function dispatchActiveSection(id) {
+  if (!id) return;
+  window.dispatchEvent(new CustomEvent(ACTIVE_SECTION_EVENT, { detail: { id } }));
+}
+
 /**
  * Smooth-scroll so the target section clears fixed/sticky headers.
  */
@@ -22,4 +30,7 @@ export function scrollToAnchor(elementId, offsetPx) {
   } catch {
     /* ignore */
   }
+
+  /* replaceState does not fire hashchange; tell hooks immediately (esp. sticky chapters where IO lags). */
+  dispatchActiveSection(el.id);
 }

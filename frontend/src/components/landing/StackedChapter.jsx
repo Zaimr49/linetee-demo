@@ -16,8 +16,7 @@ export function StackedChapter({ id, index, stickyTopPx, title, kicker, columns 
   return (
     <div
       ref={cardRef}
-      id={id}
-      className="relative scroll-mt-[var(--anchor-pad,7rem)]"
+      className="relative"
       style={{ minHeight: "min(78vh, 720px)" }}
     >
       <div
@@ -33,11 +32,12 @@ export function StackedChapter({ id, index, stickyTopPx, title, kicker, columns 
           className="mx-auto flex min-h-0 w-full max-w-[1600px] flex-col px-4 sm:px-6 lg:px-10"
         >
           <motion.div
+            id={id}
             initial={reduceMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="flex min-h-[min(68vh,600px)] w-full flex-1 flex-col rounded-t-[1.75rem] border border-neutral-200/80 bg-white px-5 py-10 shadow-[0_-6px_28px_rgba(0,0,0,0.05)] sm:min-h-[min(62vh,640px)] sm:rounded-t-[2.25rem] sm:px-8 md:px-10 lg:px-12 lg:py-11"
+            className="scroll-mt-[var(--anchor-pad,7rem)] flex min-h-[min(68vh,600px)] w-full flex-1 flex-col rounded-t-[1.75rem] border border-neutral-200/80 bg-white px-5 py-10 shadow-[0_-6px_28px_rgba(0,0,0,0.05)] sm:min-h-[min(62vh,640px)] sm:rounded-t-[2.25rem] sm:px-8 md:px-10 lg:px-12 lg:py-11"
           >
             {kicker && (
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-accent sm:text-sm">{kicker}</p>
