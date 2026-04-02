@@ -22,11 +22,24 @@ export function Header({ onUnderDevelopment }) {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-brand-bg/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <Link to="/" className="flex items-center gap-2" aria-label="Linetee home">
-          <img src={logoUrl} alt="" className="h-9 w-auto" width={180} height={40} />
+        <Link
+          to="/"
+          className="flex items-center gap-2"
+          aria-label="Linetee home"
+        >
+          <img
+            src={logoUrl}
+            alt=""
+            className="h-9 w-auto"
+            width={180}
+            height={40}
+          />
         </Link>
 
-        <nav className="hidden items-center gap-1 lg:flex" aria-label="Page sections">
+        <nav
+          className="hidden items-center gap-1 lg:flex"
+          aria-label="Page sections"
+        >
           {navSections.slice(0, 5).map((item) => (
             <a
               key={item.id}
@@ -68,11 +81,26 @@ export function Header({ onUnderDevelopment }) {
             onClick={() => setOpen((v) => !v)}
           >
             <span className="sr-only">Menu</span>
-            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg
+              className="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
               {open ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M6 18L18 6M6 6l12 12"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M4 6h16M4 12h16M4 18h16"
+                />
               )}
             </svg>
           </button>
