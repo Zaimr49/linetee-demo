@@ -1,0 +1,53 @@
+import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import morgan from "morgan";
+import { connectDb, getDbStatus } from "./config/db.js";
+import apiRouter from "./routes/index.js";
+import { errorHandler } from "./middleware/errorHandler.js";
+import "./models/index.js";
+
+const app = express();
+const port = Number(process.env.PORT) || 5001;
+const origin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
+
+app.use(helmet());
+app.use(morgan("dev"));
+app.use(cors({ origin }));
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.json({ name: "Linetee API", health: "/api/health" });
+});
+
+app.use("/api", apiRouter);
+
+app.use(errorHandler);
+
+async function start() {
+  try {
+    await connectDb();
+    console.log("MongoDB connected");
+  } catch (err) {
+    console.error("MongoDB connection failed:", err.message);
+    console.error("API will still start; /api/health will report db status.");
+  }
+
+  const server = app.listen(port, () => {
+    console.log(`API listening on http://localhost:${port}`);
+    console.log(`DB status: ${getDbStatus()}`);
+  });
+
+  server.on("error", (err) => {
+    if (err.code === "EADDRINUSE") {
+      console.error(
+        `Port ${port} is already in use. On macOS, 5000 is often taken by AirPlay Receiver. Set PORT to another value in backend/.env (e.g. 5001) and restart.`
+      );
+      process.exit(1);
+    }
+    throw err;
+  });
+}
+
+start();
