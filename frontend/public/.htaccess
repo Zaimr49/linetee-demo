@@ -1,3 +1,6 @@
+# Prefer the Vite build over index.php (e.g. WordPress) when both exist in public_html.
+DirectoryIndex index.html index.php
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /

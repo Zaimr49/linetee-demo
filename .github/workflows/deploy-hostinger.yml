@@ -42,6 +42,11 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           local-dir: ./frontend/dist/
-          # If files land in the wrong place, change this to match your FTP root (see Hostinger File Manager).
-          # Examples: public_html/  or  domains/yourdomain.com/public_html/
-          server-dir: public_html/
+          # Hostinger often sets the FTP "home" to this site's public_html already (you see
+          # wp-admin, index.php at the top level). In that case ANY extra segment like
+          # public_html/ or domains/linetee.com/public_html/ creates a NESTED folder
+          # public_html/public_html/ — your build is there, but the domain still serves WordPress.
+          # Deploy to the FTP login root: "./"
+          # If your FTP client instead opens at the account home (see FileZilla remote path), use:
+          # server-dir: domains/linetee.com/public_html/
+          server-dir: ./
