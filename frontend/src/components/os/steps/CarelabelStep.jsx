@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../../utils/api.js";
+import { fileBadge } from "../../../utils/attachments.js";
+import { AttachmentPreviewModal } from "../AttachmentPreviewModal.jsx";
 import { SpecialRequestsField } from "../SpecialRequestsField.jsx";
 
 const CARE_OPTIONS = [
@@ -10,15 +12,6 @@ const CARE_OPTIONS = [
 ];
 
 const CARE_LABEL_DESIGN_STEP = "carelabel-design";
-
-function fileBadge(originalName, mimetype) {
-  const n = (originalName || "").toLowerCase();
-  if (mimetype?.includes("pdf") || n.endsWith(".pdf")) return "PDF";
-  const m = n.match(/\.([a-z0-9]+)$/i);
-  if (m) return m[1].toUpperCase().slice(0, 4);
-  if (mimetype?.startsWith("image/")) return "IMG";
-  return "FILE";
-}
 
 /** Shared care label artwork; optional `footer` = Labwear wordmark; `embeddedFilePreview` = HTML inside bottom band (my brand + file). */
 function CareLabelArtwork({ footer, embeddedFilePreview }) {
@@ -116,6 +109,7 @@ export function CarelabelStep({ draft, onSaved }) {
   const [attachments, setAttachments] = useState(draft.attachments || []);
   const [saving, setSaving] = useState(false);
   const [uploadingDesign, setUploadingDesign] = useState(false);
+  const [previewAttachment, setPreviewAttachment] = useState(null);
   const designInputRef = useRef(null);
 
   const designFiles = attachments.filter((a) => a.step === CARE_LABEL_DESIGN_STEP);
@@ -200,7 +194,15 @@ export function CarelabelStep({ draft, onSaved }) {
   const embeddedFilePreview =
     option === "my-brand-logo" && designFile ? (
       <>
-        <div className="flex shrink-0 flex-col items-center rounded-lg border border-sky-200 bg-white px-2.5 py-1.5 shadow-sm">
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            setPreviewAttachment(designFile);
+          }}
+          className="flex shrink-0 flex-col items-center rounded-lg border border-sky-200 bg-white px-2.5 py-1.5 shadow-sm transition hover:border-brand-accent/50 hover:bg-sky-50/80"
+          title="View attachment"
+        >
           <svg
             className="h-6 w-6 text-brand-accent"
             viewBox="0 0 24 24"
@@ -217,7 +219,7 @@ export function CarelabelStep({ draft, onSaved }) {
           <span className="mt-0.5 text-[10px] font-bold text-brand-accent">
             {fileBadge(designFile.originalName, designFile.mimetype)}
           </span>
-        </div>
+        </button>
         <button
           type="button"
           onClick={(e) => {
@@ -345,6 +347,8 @@ export function CarelabelStep({ draft, onSaved }) {
           {saving ? "Saving..." : "Save & next →"}
         </button>
       </div>
+
+      <AttachmentPreviewModal attachment={previewAttachment} onClose={() => setPreviewAttachment(null)} />
     </div>
   );
 }

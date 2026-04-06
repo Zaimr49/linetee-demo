@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../../utils/api.js";
+import { fileBadge } from "../../../utils/attachments.js";
+import { AttachmentPreviewModal } from "../AttachmentPreviewModal.jsx";
 import { SpecialRequestsField } from "../SpecialRequestsField.jsx";
 
 const LABEL_OPTIONS = [
@@ -115,15 +117,6 @@ function GarmentPlacementPreview({ placement }) {
   );
 }
 
-function fileBadge(originalName, mimetype) {
-  const n = (originalName || "").toLowerCase();
-  if (mimetype?.includes("pdf") || n.endsWith(".pdf")) return "PDF";
-  const m = n.match(/\.([a-z0-9]+)$/i);
-  if (m) return m[1].toUpperCase().slice(0, 4);
-  if (mimetype?.startsWith("image/")) return "IMG";
-  return "FILE";
-}
-
 const showExtended = (opt) => opt === "standard" || opt === "custom";
 
 export function NecklabelStep({ draft, onSaved }) {
@@ -140,6 +133,7 @@ export function NecklabelStep({ draft, onSaved }) {
   const [attachments, setAttachments] = useState(draft.attachments || []);
   const [saving, setSaving] = useState(false);
   const [uploadingDesign, setUploadingDesign] = useState(false);
+  const [previewAttachment, setPreviewAttachment] = useState(null);
   const designInputRef = useRef(null);
   const widthRef = useRef(widthCm);
   const heightRef = useRef(heightCm);
@@ -417,7 +411,15 @@ export function NecklabelStep({ draft, onSaved }) {
                       />
                       {designFile ? (
                         <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-2 sm:flex-row sm:gap-3">
-                          <div className="flex shrink-0 flex-col items-center rounded-lg border border-sky-200 bg-white px-3 py-2 shadow-sm">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setPreviewAttachment(designFile);
+                            }}
+                            className="flex shrink-0 flex-col items-center rounded-lg border border-sky-200 bg-white px-3 py-2 shadow-sm transition hover:border-brand-accent/50 hover:bg-sky-50/80"
+                            title="View attachment"
+                          >
                             <svg
                               className="h-8 w-8 text-brand-accent"
                               viewBox="0 0 24 24"
@@ -434,7 +436,7 @@ export function NecklabelStep({ draft, onSaved }) {
                             <span className="mt-1 text-xs font-bold text-brand-accent">
                               {fileBadge(designFile.originalName, designFile.mimetype)}
                             </span>
-                          </div>
+                          </button>
                           <button
                             type="button"
                             onClick={(e) => {
@@ -534,6 +536,8 @@ export function NecklabelStep({ draft, onSaved }) {
           {saving ? "Saving..." : "Save & next →"}
         </button>
       </div>
+
+      <AttachmentPreviewModal attachment={previewAttachment} onClose={() => setPreviewAttachment(null)} />
     </div>
   );
 }

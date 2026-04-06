@@ -58,5 +58,13 @@ export const api = {
   deleteFile: (draftId, filename) =>
     apiFetch(`/drafts/${draftId}/upload/${filename}`, { method: "DELETE" }),
 
-  uploadUrl: (filename) => `${API_ROOT}/uploads/${filename}`,
+  /** Public URL for a stored upload (images, PDFs). Dev uses /uploads + Vite proxy so previews are same-origin. */
+  uploadUrl: (filename) => {
+    const safe = encodeURIComponent(filename);
+    if (import.meta.env.DEV) {
+      return `/uploads/${safe}`;
+    }
+    return `${API_ROOT}/uploads/${safe}`;
+  },
 };
+

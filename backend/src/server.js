@@ -17,11 +17,24 @@ const app = express();
 const port = Number(process.env.PORT) || 5001;
 const origin = process.env.FRONTEND_ORIGIN || "http://localhost:5173";
 
-app.use(helmet());
+app.use(
+  helmet({
+    // Allow other origins (e.g. Vite on :5173) to embed / show uploads in iframes and <img>.
+    frameguard: false,
+    crossOriginResourcePolicy: { policy: "cross-origin" },
+  })
+);
 app.use(morgan("dev"));
 app.use(cors({ origin }));
 app.use(express.json());
-app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
+app.use(
+  "/uploads",
+  express.static(path.resolve(__dirname, "../uploads"), {
+    setHeaders(res) {
+      res.set("Cross-Origin-Resource-Policy", "cross-origin");
+    },
+  })
+);
 
 app.get("/", (req, res) => {
   res.json({ name: "Linetee API", health: "/api/health" });

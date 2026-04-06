@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { api } from "../../utils/api.js";
+import { AttachmentChips } from "./AttachmentChips.jsx";
 
 export function SpecialRequestsField({
   value,
@@ -78,28 +79,7 @@ export function SpecialRequestsField({
         <p className="mt-2 text-xs text-neutral-400">Uploading...</p>
       )}
 
-      {stepAttachments.length > 0 && (
-        <div className="mt-3 flex flex-wrap gap-2">
-          {stepAttachments.map((a) => (
-            <div
-              key={a.filename}
-              className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-2.5 py-1.5 text-xs text-neutral-600"
-            >
-              <span className="max-w-[140px] truncate">{a.originalName}</span>
-              <button
-                type="button"
-                onClick={() => handleRemove(a.filename)}
-                className="text-neutral-400 transition hover:text-red-500"
-                aria-label={`Remove ${a.originalName}`}
-              >
-                <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-          ))}
-        </div>
-      )}
+      <AttachmentChips className="mt-3" attachments={stepAttachments} onRemove={handleRemove} />
     </div>
   );
 }
