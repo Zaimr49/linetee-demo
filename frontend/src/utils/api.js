@@ -1,4 +1,5 @@
-const BASE = (import.meta.env.VITE_API_URL || "http://localhost:5001") + "/api/os";
+const BASE =
+  (import.meta.env.VITE_API_URL || "http://localhost:5001") + "/api/os";
 
 export async function apiFetch(path, opts = {}) {
   const url = `${BASE}${path}`;
@@ -20,7 +21,8 @@ export const api = {
   getGarmentTypes: () => apiFetch("/garment-types"),
   getGarmentType: (slug) => apiFetch(`/garment-types/${slug}`),
   getFabricOptions: (slug) => apiFetch(`/fabric-options?garmentType=${slug}`),
-  getDrafts: (status) => apiFetch(status ? `/drafts?status=${status}` : "/drafts"),
+  getDrafts: (status) =>
+    apiFetch(status ? `/drafts?status=${status}` : "/drafts"),
   getDraft: (id) => apiFetch(`/drafts/${id}`),
   createDraft: (garmentTypeSlug) =>
     apiFetch("/drafts", { method: "POST", body: { garmentTypeSlug } }),
@@ -67,4 +69,3 @@ export const api = {
     return `${API_ROOT}/uploads/${safe}`;
   },
 };
-

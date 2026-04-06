@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../../utils/api.js";
 import { fileBadge } from "../../../utils/attachments.js";
+import { getLabelColorOptions, isLightSwatchHex } from "../../../utils/osColorPalette.js";
 import { AttachmentPreviewModal } from "../AttachmentPreviewModal.jsx";
 import { SpecialRequestsField } from "../SpecialRequestsField.jsx";
 
@@ -23,53 +24,11 @@ const PLACEMENTS = [
   { value: "inseam-loop", label: "Inseam loop label" },
 ];
 
-const FULL_PALETTE = [
-  { name: "Mustard", hex: "#D4A017" },
-  { name: "Burnt Orange", hex: "#CC6A28" },
-  { name: "Red", hex: "#C0392B" },
-  { name: "Burgundy", hex: "#7B241C" },
-  { name: "Plum", hex: "#6C3483" },
-  { name: "Deep Purple", hex: "#4A235A" },
-  { name: "Teal", hex: "#148F77" },
-  { name: "Forest Green", hex: "#1E5631" },
-  { name: "Olive", hex: "#6B8E23" },
-  { name: "Sage", hex: "#8A9A5B" },
-  { name: "Dark Olive", hex: "#4B5320" },
-  { name: "Steel Blue", hex: "#4682B4" },
-  { name: "Navy", hex: "#1B2A4A" },
-  { name: "Indigo", hex: "#2E2B5F" },
-  { name: "Slate", hex: "#5D6D7E" },
-  { name: "Charcoal", hex: "#555555" },
-  { name: "Dark Gray", hex: "#444444" },
-  { name: "Silver", hex: "#BBBBBB" },
-  { name: "Sand", hex: "#D2C6A5" },
-  { name: "Khaki", hex: "#B5A67D" },
-  { name: "Coffee", hex: "#6F4E37" },
-  { name: "Chocolate", hex: "#5C3A21" },
-  { name: "Ash Gray", hex: "#9E9E9E" },
-  { name: "White", hex: "#FFFFFF" },
-  { name: "Black", hex: "#111111" },
-];
-
-const COTTON_CANVAS_COLORS = [{ name: "Natural", hex: "#D2C6A5" }];
-
-const POLYESTER_COLORS = [
-  { name: "White", hex: "#FFFFFF" },
-  { name: "Black", hex: "#111111" },
-];
-
 const LABEL_DESIGN_STEP = "necklabel-design";
 /** Inseam loop: narrow × tall (vertical). Label on the back: wide × short (horizontal). */
 function standardDims(placement) {
   if (placement === "back") return { w: 6, h: 3 };
   return { w: 3, h: 6 };
-}
-
-/** Standard + Custom use the same swatches per material; polyester is always B/W only. */
-function getAvailableColors(material) {
-  if (material === "polyester") return POLYESTER_COLORS;
-  if (material === "cotton-canvas") return COTTON_CANVAS_COLORS;
-  return FULL_PALETTE;
 }
 
 function GarmentPlacementPreview({ placement }) {
@@ -174,13 +133,13 @@ export function NecklabelStep({ draft, onSaved }) {
   }, [labelOption, placement]);
 
   useEffect(() => {
-    const pal = getAvailableColors(material);
+    const pal = getLabelColorOptions(material);
     setLabelColor((current) =>
       pal.some((c) => c.hex === current) ? current : (pal[0]?.hex ?? "#111111")
     );
   }, [material]);
 
-  const colors = getAvailableColors(material);
+  const colors = getLabelColorOptions(material);
 
   const removeDesignFiles = async (list) => {
     for (const f of list) {
@@ -302,16 +261,7 @@ export function NecklabelStep({ draft, onSaved }) {
                 <div className="mt-3 flex flex-wrap gap-2.5">
                   {colors.map((c) => {
                     const active = labelColor === c.hex;
-                    const isLight = [
-                      "#FFFFFF",
-                      "#BBBBBB",
-                      "#D2C6A5",
-                      "#B5A67D",
-                      "#9E9E9E",
-                      "#D4A017",
-                      "#8A9A5B",
-                      "#6B8E23",
-                    ].includes(c.hex);
+                    const isLight = isLightSwatchHex(c.hex);
                     return (
                       <button
                         key={c.hex + c.name}
