@@ -1,10 +1,15 @@
 import "dotenv/config";
 import express from "express";
+import path from "path";
+import { fileURLToPath } from "url";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 import { connectDb, getDbStatus } from "./config/db.js";
 import apiRouter from "./routes/index.js";
+import osRouter from "./routes/os.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import "./models/index.js";
 
@@ -16,12 +21,14 @@ app.use(helmet());
 app.use(morgan("dev"));
 app.use(cors({ origin }));
 app.use(express.json());
+app.use("/uploads", express.static(path.resolve(__dirname, "../uploads")));
 
 app.get("/", (req, res) => {
   res.json({ name: "Linetee API", health: "/api/health" });
 });
 
 app.use("/api", apiRouter);
+app.use("/api/os", osRouter);
 
 app.use(errorHandler);
 
