@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 
 export function PrimaryPillNav({ visible, onUnderDevelopment }) {
   const reduceMotion = useReducedMotion();
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
 
   /* Close the sheet when the pill hides so state does not reopen it on scroll-up. */
@@ -73,7 +74,7 @@ export function PrimaryPillNav({ visible, onUnderDevelopment }) {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onUnderDevelopment("Linetee OS")}
+            onClick={() => navigate("/os")}
             className="hidden rounded-full border-2 border-brand-accent bg-brand-accent/20 px-4 py-2 text-sm font-semibold text-white shadow-[0_0_16px_color-mix(in_srgb,var(--color-brand-accent)_35%,transparent)] backdrop-blur-[2px] transition hover:bg-brand-accent hover:shadow-[0_0_24px_color-mix(in_srgb,var(--color-brand-accent)_55%,transparent)] sm:inline-flex"
           >
             Linetee OS
@@ -142,7 +143,7 @@ export function PrimaryPillNav({ visible, onUnderDevelopment }) {
               className="mt-2 block w-full rounded-full border-2 border-brand-accent bg-brand-accent/10 px-3 py-2.5 text-center text-sm font-semibold text-neutral-900 transition hover:bg-brand-accent hover:text-white"
               onClick={() => {
                 setOpen(false);
-                onUnderDevelopment("Linetee OS");
+                navigate("/os");
               }}
             >
               Linetee OS

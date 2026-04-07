@@ -14,3 +14,7 @@ import "./WishlistItem.js";
 import "./Review.js";
 import "./Notification.js";
 import "./AuditLog.js";
+import "./GarmentType.js";
+import "./FabricOption.js";
+import "./DesignDraft.js";
+import "./Collection.js";
