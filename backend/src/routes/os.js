@@ -372,6 +372,77 @@ router.patch("/drafts/:id/packaging", async (req, res, next) => {
   }
 });
 
+// --------------- Delivery step ---------------
+
+router.patch("/drafts/:id/delivery", async (req, res, next) => {
+  try {
+    const {
+      action,
+      billing = {},
+      shipping = {},
+      sameAsBilling = false,
+      contact = {},
+      specialRequests = "",
+    } = req.body;
+
+    const deliveryDoc = {
+      billing: {
+        companyName: String(billing.companyName || ""),
+        addressLine1: String(billing.addressLine1 || ""),
+        addressLine2: String(billing.addressLine2 || ""),
+        zip: String(billing.zip || ""),
+        city: String(billing.city || ""),
+        country: String(billing.country || ""),
+        vat: String(billing.vat || ""),
+      },
+      shipping: {
+        companyName: String(shipping.companyName || ""),
+        addressLine1: String(shipping.addressLine1 || ""),
+        addressLine2: String(shipping.addressLine2 || ""),
+        zip: String(shipping.zip || ""),
+        city: String(shipping.city || ""),
+        country: String(shipping.country || ""),
+      },
+      sameAsBilling: Boolean(sameAsBilling),
+      contact: {
+        name: String(contact.name || ""),
+        phone: String(contact.phone || ""),
+        email: String(contact.email || ""),
+      },
+      specialRequests: String(specialRequests || ""),
+    };
+
+    if (deliveryDoc.sameAsBilling) {
+      deliveryDoc.shipping = {
+        companyName: deliveryDoc.billing.companyName,
+        addressLine1: deliveryDoc.billing.addressLine1,
+        addressLine2: deliveryDoc.billing.addressLine2,
+        zip: deliveryDoc.billing.zip,
+        city: deliveryDoc.billing.city,
+        country: deliveryDoc.billing.country,
+      };
+    }
+
+    if (action === "quote") {
+      deliveryDoc.quoteRequestedAt = new Date().toISOString();
+    }
+
+    const update = { delivery: deliveryDoc, currentStep: "delivery" };
+    if (action === "quote") {
+      update.status = "sample";
+    }
+
+    const draft = await DesignDraft.findByIdAndUpdate(req.params.id, update, {
+      new: true,
+      runValidators: true,
+    }).lean();
+    if (!draft) return res.status(404).json({ error: "Draft not found" });
+    res.json(draft);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.delete("/drafts/:id", async (req, res, next) => {
   try {
     const draft = await DesignDraft.findByIdAndDelete(req.params.id);

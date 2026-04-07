@@ -11,6 +11,7 @@ import { EmbellishmentStep } from "../components/os/steps/EmbellishmentStep.jsx"
 import { FinishingsStep } from "../components/os/steps/FinishingsStep.jsx";
 import { QuantityStep } from "../components/os/steps/QuantityStep.jsx";
 import { PackagingStep } from "../components/os/steps/PackagingStep.jsx";
+import { DeliveryStep } from "../components/os/steps/DeliveryStep.jsx";
 import { api } from "../utils/api.js";
 
 export function DraftEditor() {
@@ -59,6 +60,8 @@ export function DraftEditor() {
         return <QuantityStep draft={draft} onSaved={setDraft} />;
       case "packaging":
         return <PackagingStep draft={draft} onSaved={setDraft} />;
+      case "delivery":
+        return <DeliveryStep draft={draft} onSaved={setDraft} />;
       default:
         return (
           <div className="flex flex-1 items-center justify-center">

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { OsTopBar } from "../components/os/OsTopBar.jsx";
 import { DraftCard } from "../components/os/DraftCard.jsx";
 import { ProductPickerModal } from "../components/os/ProductPickerModal.jsx";
@@ -10,8 +11,18 @@ const TABS = [
   { key: "bulk", label: "Bulks" },
 ];
 
+function tabFromQuery(value) {
+  return value === "draft" || value === "sample" || value === "bulk" ? value : null;
+}
+
 export function OsDashboard() {
-  const [tab, setTab] = useState("draft");
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(() => tabFromQuery(searchParams.get("tab")) || "draft");
+
+  useEffect(() => {
+    const next = tabFromQuery(searchParams.get("tab"));
+    if (next) setTab(next);
+  }, [searchParams]);
   const [drafts, setDrafts] = useState([]);
   const [collections, setCollections] = useState([]);
   const [pickerOpen, setPickerOpen] = useState(false);

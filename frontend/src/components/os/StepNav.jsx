@@ -23,6 +23,7 @@ const ACTIVE_STEPS = new Set([
   "finishings",
   "quantity",
   "packaging",
+  "delivery",
 ]);
 
 export function StepNav({ draftId, currentStep }) {
