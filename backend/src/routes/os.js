@@ -311,6 +311,42 @@ router.patch("/drafts/:id/finishings", async (req, res, next) => {
   }
 });
 
+// --------------- Quantity step ---------------
+
+router.patch("/drafts/:id/quantity", async (req, res, next) => {
+  try {
+    const {
+      sample,
+      productionBySize,
+      discountCode,
+      specialRequests,
+    } = req.body;
+    const update = {
+      quantity: {
+        sample: sample || {
+          no: true,
+          digital3d: false,
+          physical: false,
+          digitalSizes: [],
+          physicalSizes: [],
+        },
+        productionBySize: productionBySize || {},
+        discountCode: discountCode || "",
+        specialRequests: specialRequests || "",
+      },
+      currentStep: "packaging",
+    };
+    const draft = await DesignDraft.findByIdAndUpdate(req.params.id, update, {
+      new: true,
+      runValidators: true,
+    }).lean();
+    if (!draft) return res.status(404).json({ error: "Draft not found" });
+    res.json(draft);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.delete("/drafts/:id", async (req, res, next) => {
   try {
     const draft = await DesignDraft.findByIdAndDelete(req.params.id);
