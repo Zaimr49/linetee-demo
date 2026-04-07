@@ -40,3 +40,7 @@ Thumbs.db
 .pnp.js
 .vercel
 .next/
+
+# User uploads (multer); keep folder in repo
+backend/uploads/*
+!backend/uploads/.gitkeep
