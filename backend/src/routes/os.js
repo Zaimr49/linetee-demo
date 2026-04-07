@@ -250,6 +250,67 @@ router.patch("/drafts/:id/carelabel", async (req, res, next) => {
   }
 });
 
+// --------------- Embellishment step ---------------
+
+router.patch("/drafts/:id/embellishment", async (req, res, next) => {
+  try {
+    const { skipped, specialRequests } = req.body;
+    const update = {
+      embellishment: {
+        skipped: Boolean(skipped),
+        specialRequests: specialRequests || "",
+      },
+      currentStep: "finishings",
+    };
+    const draft = await DesignDraft.findByIdAndUpdate(req.params.id, update, {
+      new: true,
+      runValidators: true,
+    }).lean();
+    if (!draft) return res.status(404).json({ error: "Draft not found" });
+    res.json(draft);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --------------- Finishings step ---------------
+
+router.patch("/drafts/:id/finishings", async (req, res, next) => {
+  try {
+    const {
+      skipped,
+      selected,
+      stitchingOption,
+      stitchingCustomColor,
+      sunfadeOption,
+      distressingOption,
+    } = req.body;
+    const update = {
+      finishings: {
+        skipped: Boolean(skipped),
+        selected: selected || {
+          stitching: false,
+          sunfade: false,
+          distressing: false,
+        },
+        stitchingOption: stitchingOption || null,
+        stitchingCustomColor: stitchingCustomColor || "",
+        sunfadeOption: sunfadeOption || null,
+        distressingOption: distressingOption || null,
+      },
+      currentStep: "quantity",
+    };
+    const draft = await DesignDraft.findByIdAndUpdate(req.params.id, update, {
+      new: true,
+      runValidators: true,
+    }).lean();
+    if (!draft) return res.status(404).json({ error: "Draft not found" });
+    res.json(draft);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.delete("/drafts/:id", async (req, res, next) => {
   try {
     const draft = await DesignDraft.findByIdAndDelete(req.params.id);

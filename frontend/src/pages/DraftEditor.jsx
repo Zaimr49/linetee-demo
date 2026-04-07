@@ -7,6 +7,8 @@ import { FabricStep } from "../components/os/steps/FabricStep.jsx";
 import { ColourwayStep } from "../components/os/steps/ColourwayStep.jsx";
 import { NecklabelStep } from "../components/os/steps/NecklabelStep.jsx";
 import { CarelabelStep } from "../components/os/steps/CarelabelStep.jsx";
+import { EmbellishmentStep } from "../components/os/steps/EmbellishmentStep.jsx";
+import { FinishingsStep } from "../components/os/steps/FinishingsStep.jsx";
 import { api } from "../utils/api.js";
 
 export function DraftEditor() {
@@ -47,6 +49,10 @@ export function DraftEditor() {
         return <NecklabelStep draft={draft} onSaved={setDraft} />;
       case "carelabel":
         return <CarelabelStep draft={draft} onSaved={setDraft} />;
+      case "embellishment":
+        return <EmbellishmentStep draft={draft} onSaved={setDraft} />;
+      case "finishings":
+        return <FinishingsStep draft={draft} onSaved={setDraft} />;
       default:
         return (
           <div className="flex flex-1 items-center justify-center">

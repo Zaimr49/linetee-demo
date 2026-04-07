@@ -36,6 +36,10 @@ export const api = {
     apiFetch(`/drafts/${id}/necklabel`, { method: "PATCH", body: data }),
   saveCarelabel: (id, data) =>
     apiFetch(`/drafts/${id}/carelabel`, { method: "PATCH", body: data }),
+  saveEmbellishment: (id, data) =>
+    apiFetch(`/drafts/${id}/embellishment`, { method: "PATCH", body: data }),
+  saveFinishings: (id, data) =>
+    apiFetch(`/drafts/${id}/finishings`, { method: "PATCH", body: data }),
   deleteDraft: (id) => apiFetch(`/drafts/${id}`, { method: "DELETE" }),
   getCollections: () => apiFetch("/collections"),
   createCollection: (name) =>

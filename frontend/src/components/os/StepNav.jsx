@@ -13,7 +13,15 @@ const STEPS = [
   { key: "delivery", label: "Delivery" },
 ];
 
-const ACTIVE_STEPS = new Set(["fit", "fabric", "colourway", "necklabel", "carelabel", "embellishment"]);
+const ACTIVE_STEPS = new Set([
+  "fit",
+  "fabric",
+  "colourway",
+  "necklabel",
+  "carelabel",
+  "embellishment",
+  "finishings",
+]);
 
 export function StepNav({ draftId, currentStep }) {
   const navigate = useNavigate();
