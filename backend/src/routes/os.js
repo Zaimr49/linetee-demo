@@ -347,6 +347,31 @@ router.patch("/drafts/:id/quantity", async (req, res, next) => {
   }
 });
 
+// --------------- Packaging step ---------------
+
+router.patch("/drafts/:id/packaging", async (req, res, next) => {
+  try {
+    const { choice } = req.body;
+    const allowed = new Set(["neutral_polybag", "unpackaged"]);
+    const resolved =
+      choice !== undefined && choice !== null && allowed.has(String(choice))
+        ? String(choice)
+        : "neutral_polybag";
+    const update = {
+      packaging: { choice: resolved },
+      currentStep: "delivery",
+    };
+    const draft = await DesignDraft.findByIdAndUpdate(req.params.id, update, {
+      new: true,
+      runValidators: true,
+    }).lean();
+    if (!draft) return res.status(404).json({ error: "Draft not found" });
+    res.json(draft);
+  } catch (err) {
+    next(err);
+  }
+});
+
 router.delete("/drafts/:id", async (req, res, next) => {
   try {
     const draft = await DesignDraft.findByIdAndDelete(req.params.id);
