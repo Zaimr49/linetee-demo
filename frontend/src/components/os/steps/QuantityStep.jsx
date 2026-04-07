@@ -141,9 +141,9 @@ export function QuantityStep({ draft, onSaved }) {
                   </span>
                 </label>
                 {digitalSelected && (
-                  <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-2 pl-7">
+                  <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] gap-x-2 gap-y-2 pl-7">
                     {SIZES.map((size) => (
-                      <label key={`digital-${size}`} className="inline-flex cursor-pointer items-center gap-1.5">
+                      <label key={`digital-${size}`} className="inline-flex min-w-0 cursor-pointer items-center gap-1.5">
                         <input
                           type="checkbox"
                           checked={Boolean(digitalSizes[size])}
@@ -171,9 +171,9 @@ export function QuantityStep({ draft, onSaved }) {
                   </span>
                 </label>
                 {physicalSelected && (
-                  <div className="mt-3 grid grid-cols-4 gap-x-2 gap-y-2 pl-7">
+                  <div className="mt-3 grid grid-cols-[repeat(auto-fit,minmax(3.25rem,1fr))] gap-x-2 gap-y-2 pl-7">
                     {SIZES.map((size) => (
-                      <label key={`physical-${size}`} className="inline-flex cursor-pointer items-center gap-1.5">
+                      <label key={`physical-${size}`} className="inline-flex min-w-0 cursor-pointer items-center gap-1.5">
                         <input
                           type="checkbox"
                           checked={Boolean(physicalSizes[size])}
