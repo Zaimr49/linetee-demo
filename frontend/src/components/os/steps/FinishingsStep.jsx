@@ -82,6 +82,11 @@ export function FinishingsStep({ draft, onSaved }) {
   const [customFocused, setCustomFocused] = useState(false);
   const [saving, setSaving] = useState(false);
   const [skipping, setSkipping] = useState(false);
+  const [errors, setErrors] = useState({
+    stitchingOption: false,
+    sunfadeOption: false,
+    distressingOption: false,
+  });
 
   const customActive = customFocused || Boolean(stitchingCustomColor);
 
@@ -92,14 +97,33 @@ export function FinishingsStep({ draft, onSaved }) {
         if (key === "stitching") {
           setStitchingOption("");
           setStitchingCustomColor("");
+          setErrors((e) => ({ ...e, stitchingOption: false }));
         }
-        if (key === "sunfade") setSunfadeOption("");
-        if (key === "distressing") setDistressingOption("");
+        if (key === "sunfade") {
+          setSunfadeOption("");
+          setErrors((e) => ({ ...e, sunfadeOption: false }));
+        }
+        if (key === "distressing") {
+          setDistressingOption("");
+          setErrors((e) => ({ ...e, distressingOption: false }));
+        }
       }
       return { ...s, [key]: nextVal };
     });
 
   const persist = async (skipped) => {
+    if (!skipped) {
+      const nextErrors = {
+        stitchingOption: selected.stitching && !stitchingOption,
+        sunfadeOption: selected.sunfade && !sunfadeOption,
+        distressingOption: selected.distressing && !distressingOption,
+      };
+      setErrors(nextErrors);
+      if (nextErrors.stitchingOption || nextErrors.sunfadeOption || nextErrors.distressingOption) {
+        return;
+      }
+    }
+
     if (skipped) setSkipping(true);
     else setSaving(true);
     try {
@@ -155,8 +179,14 @@ export function FinishingsStep({ draft, onSaved }) {
                 name="stitchingOption"
                 options={STITCHING_OPTIONS}
                 value={stitchingOption}
-                onChange={setStitchingOption}
+                onChange={(opt) => {
+                  setStitchingOption(opt);
+                  setErrors((e) => ({ ...e, stitchingOption: false }));
+                }}
               />
+              {errors.stitchingOption && (
+                <p className="mt-1 text-xs text-red-500">This is required field</p>
+              )}
               <div className="mt-4">
                 <div
                   className={`relative overflow-visible rounded-full border bg-white transition-[border-color,box-shadow,padding-top,padding-bottom] duration-300 ease-out ${
@@ -217,8 +247,14 @@ export function FinishingsStep({ draft, onSaved }) {
               name="sunfadeOption"
               options={SUNFADE_OPTIONS}
               value={sunfadeOption}
-              onChange={setSunfadeOption}
+              onChange={(opt) => {
+                setSunfadeOption(opt);
+                setErrors((e) => ({ ...e, sunfadeOption: false }));
+              }}
             />
+          )}
+          {selected.sunfade && errors.sunfadeOption && (
+            <p className="mt-1 text-xs text-red-500">This is required field</p>
           )}
         </div>
 
@@ -245,8 +281,14 @@ export function FinishingsStep({ draft, onSaved }) {
               name="distressingOption"
               options={DISTRESSING_OPTIONS}
               value={distressingOption}
-              onChange={setDistressingOption}
+              onChange={(opt) => {
+                setDistressingOption(opt);
+                setErrors((e) => ({ ...e, distressingOption: false }));
+              }}
             />
+          )}
+          {selected.distressing && errors.distressingOption && (
+            <p className="mt-1 text-xs text-red-500">This is required field</p>
           )}
         </div>
       </div>
