@@ -1,3 +1,4 @@
+import { unlink } from "fs/promises";
 import { Router } from "express";
 import multer from "multer";
 import path from "path";
@@ -171,10 +172,19 @@ router.delete("/drafts/:id/upload/:filename", async (req, res, next) => {
   try {
     const draft = await DesignDraft.findById(req.params.id).lean();
     if (!draft) return res.status(404).json({ error: "Draft not found" });
-    const updated = (draft.attachments || []).filter(
-      (a) => a.filename !== req.params.filename
-    );
+    const safe = path.basename(decodeURIComponent(req.params.filename));
+    if (!safe) return res.status(400).json({ error: "Invalid filename" });
+    const had = (draft.attachments || []).some((a) => a.filename === safe);
+    const updated = (draft.attachments || []).filter((a) => a.filename !== safe);
     await DesignDraft.findByIdAndUpdate(req.params.id, { attachments: updated });
+    if (had) {
+      const diskPath = path.join(uploadsDir, safe);
+      try {
+        await unlink(diskPath);
+      } catch (e) {
+        if (e.code !== "ENOENT") throw e;
+      }
+    }
     res.json({ ok: true });
   } catch (err) {
     next(err);
@@ -427,17 +437,84 @@ router.patch("/drafts/:id/delivery", async (req, res, next) => {
       deliveryDoc.quoteRequestedAt = new Date().toISOString();
     }
 
-    const update = { delivery: deliveryDoc, currentStep: "delivery" };
+    const setFields = { delivery: deliveryDoc, currentStep: "delivery" };
     if (action === "quote") {
-      update.status = "sample";
+      setFields.status = "sample";
     }
 
-    const draft = await DesignDraft.findByIdAndUpdate(req.params.id, update, {
+    const mongoUpdate = { $set: setFields };
+    if (action === "quote") {
+      mongoUpdate.$push = {
+        activityLog: {
+          at: new Date(),
+          message: "Quote requested — sample submitted",
+          type: "quote",
+        },
+      };
+    }
+
+    const draft = await DesignDraft.findByIdAndUpdate(req.params.id, mongoUpdate, {
       new: true,
       runValidators: true,
     }).lean();
     if (!draft) return res.status(404).json({ error: "Draft not found" });
     res.json(draft);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --------------- Sample overview (edit submitted sample) ---------------
+
+router.patch("/drafts/:id/sample-overview", async (req, res, next) => {
+  try {
+    const draft = await DesignDraft.findById(req.params.id);
+    if (!draft) return res.status(404).json({ error: "Draft not found" });
+    if (draft.status !== "sample") {
+      return res.status(403).json({ error: "Overview editing is only available for samples" });
+    }
+
+    const { updates, sectionTitle } = req.body;
+    if (!updates || typeof updates !== "object") {
+      return res.status(400).json({ error: "updates object is required" });
+    }
+
+    const allowed = new Set([
+      "fit",
+      "fabric",
+      "colourway",
+      "necklabel",
+      "carelabel",
+      "embellishment",
+      "finishings",
+      "quantity",
+      "packaging",
+      "delivery",
+    ]);
+
+    let touched = false;
+    for (const key of Object.keys(updates)) {
+      if (!allowed.has(key)) continue;
+      draft[key] = updates[key];
+      draft.markModified(key);
+      touched = true;
+    }
+
+    if (!touched) {
+      return res.status(400).json({ error: "No valid section keys in updates" });
+    }
+
+    if (!Array.isArray(draft.activityLog)) draft.activityLog = [];
+    draft.activityLog.push({
+      at: new Date(),
+      message: sectionTitle
+        ? `Sample was updated — ${sectionTitle}`
+        : "Sample was updated from overview",
+      type: "edit",
+    });
+
+    await draft.save();
+    res.json(draft.toObject());
   } catch (err) {
     next(err);
   }

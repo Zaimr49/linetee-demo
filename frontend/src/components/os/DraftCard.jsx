@@ -10,6 +10,7 @@ const STATUS_COLORS = {
 export function DraftCard({ draft, onDelete }) {
   const navigate = useNavigate();
   const step = draft.currentStep || "fit";
+  const isSample = draft.status === "sample";
   const date = new Date(draft.createdAt).toLocaleDateString("en-GB", {
     day: "2-digit",
     month: "2-digit",
@@ -25,23 +26,37 @@ export function DraftCard({ draft, onDelete }) {
         <p className="mt-0.5 text-sm capitalize text-neutral-500">
           {draft.garmentTypeSlug?.replace(/-/g, " ")}
         </p>
-        <span
-          className={`mt-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
-            STATUS_COLORS[draft.status] || STATUS_COLORS.draft
-          }`}
-        >
-          {draft.status}
-        </span>
+        {isSample ? (
+          <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-red-500">
+            <span
+              className="flex h-5 w-5 items-center justify-center rounded-md bg-red-500 text-[11px] font-bold leading-none text-white"
+              aria-hidden
+            >
+              !
+            </span>
+            New
+          </span>
+        ) : (
+          <span
+            className={`mt-3 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${
+              STATUS_COLORS[draft.status] || STATUS_COLORS.draft
+            }`}
+          >
+            {draft.status}
+          </span>
+        )}
       </div>
 
       <div className="mt-6 flex items-center justify-between">
         <span className="text-xs text-neutral-400">{date}</span>
         <button
           type="button"
-          onClick={() => navigate(`/os/draft/${draft._id}/${step}`)}
-          className="rounded-full border border-brand-accent px-4 py-1.5 text-xs font-semibold text-brand-accent transition hover:bg-brand-accent hover:text-white"
+          onClick={() =>
+            navigate(isSample ? `/os/draft/${draft._id}/overview` : `/os/draft/${draft._id}/${step}`)
+          }
+          className="rounded-full border border-sky-600 bg-white px-4 py-1.5 text-xs font-semibold text-sky-600 transition hover:bg-sky-50"
         >
-          Continue
+          {isSample ? "Details" : "Continue"}
         </button>
       </div>
 

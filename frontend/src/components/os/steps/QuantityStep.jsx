@@ -2,25 +2,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../../../utils/api.js";
 import { SpecialRequestsField } from "../SpecialRequestsField.jsx";
-
-const SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL"];
-
-function emptySizeMap() {
-  return Object.fromEntries(SIZES.map((s) => [s, 0]));
-}
-
-function selectedSizesFromMap(map = {}) {
-  return SIZES.filter((s) => Boolean(map[s]));
-}
-
-function mapFromSelectedSizes(selected = []) {
-  const set = new Set(selected);
-  return Object.fromEntries(SIZES.map((s) => [s, set.has(s)]));
-}
-
-function toggleSizeMap(map, key) {
-  return { ...map, [key]: !map[key] };
-}
+import {
+  emptySizeMap,
+  mapFromSelectedSizes,
+  QUANTITY_SIZES as SIZES,
+  selectedSizesFromMap,
+  toggleSizeMap,
+} from "../quantityFormShared.js";
 
 export function QuantityStep({ draft, onSaved }) {
   const navigate = useNavigate();

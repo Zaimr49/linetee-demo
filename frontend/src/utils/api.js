@@ -46,6 +46,8 @@ export const api = {
     apiFetch(`/drafts/${id}/packaging`, { method: "PATCH", body: data }),
   saveDelivery: (id, data) =>
     apiFetch(`/drafts/${id}/delivery`, { method: "PATCH", body: data }),
+  patchSampleOverview: (id, data) =>
+    apiFetch(`/drafts/${id}/sample-overview`, { method: "PATCH", body: data }),
   deleteDraft: (id) => apiFetch(`/drafts/${id}`, { method: "DELETE" }),
   getCollections: () => apiFetch("/collections"),
   createCollection: (name) =>

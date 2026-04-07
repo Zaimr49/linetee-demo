@@ -40,6 +40,17 @@ const designDraftSchema = new mongoose.Schema(
 
     attachments: { type: [mongoose.Schema.Types.Mixed], default: [] },
 
+    activityLog: {
+      type: [
+        {
+          at: { type: Date, default: Date.now },
+          message: { type: String, required: true },
+          type: { type: String, enum: ["quote", "edit"], default: "edit" },
+        },
+      ],
+      default: [],
+    },
+
     currentStep: {
       type: String,
       enum: WIZARD_STEPS,
